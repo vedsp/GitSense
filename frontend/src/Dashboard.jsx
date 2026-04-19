@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
+import gsap from 'gsap';
 
-/* ── SVG Bar Chart (no lib) ── */
 function BarChart({ data }) {
-  if (!data || Object.keys(data).length === 0) return <p style={{ color: 'var(--text-3)', fontSize: '0.85rem' }}>No data</p>;
+  if (!data || Object.keys(data).length === 0) return <p className="text-muted small">No data</p>;
 
   const entries = Object.entries(data)
     .sort(([a], [b]) => a.localeCompare(b))
-    .slice(-30); // last 30 days
+    .slice(-30);
 
   const maxVal = Math.max(...entries.map(([, v]) => v), 1);
-  const W = 640, H = 140, PAD = { top: 10, right: 10, bottom: 36, left: 32 };
+  const W = 640, H = 140, PAD = { top: 10, right: 10, bottom: 20, left: 32 };
   const chartW = W - PAD.left - PAD.right;
   const chartH = H - PAD.top - PAD.bottom;
   const barW = Math.max(4, (chartW / entries.length) - 3);
@@ -18,68 +18,33 @@ function BarChart({ data }) {
   const xPos = i => PAD.left + (i / entries.length) * chartW + (chartW / entries.length - barW) / 2;
 
   return (
-    <div className="bar-chart-wrap">
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: W, height: H, display: 'block' }}>
-        {/* Y grid */}
-        {[0, 0.25, 0.5, 0.75, 1].map(f => {
+    <div className="table-responsive w-100 pb-2">
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', minWidth: '400px', height: H, display: 'block' }}>
+        {[0, 0.5, 1].map(f => {
           const y = yTick(f * maxVal);
           return (
             <g key={f}>
-              <line x1={PAD.left} x2={W - PAD.right} y1={y} y2={y} stroke="rgba(99,120,180,0.12)" strokeWidth={1} />
-              <text x={PAD.left - 6} y={y + 4} textAnchor="end" fontSize={9} fill="#64748b">{Math.round(f * maxVal)}</text>
+              <line x1={PAD.left} x2={W - PAD.right} y1={y} y2={y} stroke="var(--border-color)" strokeWidth={1} />
+              <text x={PAD.left - 6} y={y + 4} textAnchor="end" fontSize={9} fill="var(--text-muted)">{Math.round(f * maxVal)}</text>
             </g>
           );
         })}
-        {/* Bars */}
         {entries.map(([date, val], i) => {
           const x = xPos(i);
           const barH = (val / maxVal) * chartH;
           const y = PAD.top + chartH - barH;
-          const showLabel = entries.length <= 15 || i % Math.ceil(entries.length / 10) === 0;
           return (
             <g key={date}>
-              <defs>
-                <linearGradient id={`bg${i}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#38bdf8" />
-                  <stop offset="100%" stopColor="#818cf8" />
-                </linearGradient>
-              </defs>
-              <rect x={x} y={y} width={barW} height={barH} fill={`url(#bg${i})`} rx={2} opacity={0.85} />
-              {showLabel && (
-                <text x={x + barW / 2} y={H - 4} textAnchor="middle" fontSize={8} fill="#64748b" transform={`rotate(-35,${x + barW / 2},${H - 4})`}>
-                  {date.slice(5)}
-                </text>
-              )}
+              <rect x={x} y={y} width={barW} height={barH} fill="var(--git-accent)" rx={2} opacity={0.85} />
             </g>
           );
         })}
-        {/* X axis */}
-        <line x1={PAD.left} x2={W - PAD.right} y1={PAD.top + chartH} y2={PAD.top + chartH} stroke="rgba(99,120,180,0.25)" strokeWidth={1} />
+        <line x1={PAD.left} x2={W - PAD.right} y1={PAD.top + chartH} y2={PAD.top + chartH} stroke="var(--border-color)" strokeWidth={1} />
       </svg>
     </div>
   );
 }
 
-/* ── Contributor row ── */
-function ContributorRow({ contributor, max }) {
-  const pct = max > 0 ? (contributor.count / max) * 100 : 0;
-  const initials = contributor.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  return (
-    <div className="contributor-row">
-      <div className="contributor-avatar">{initials}</div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="contributor-name">{contributor.name}</div>
-        <div className="contributor-sub">{contributor.email}</div>
-        <div className="contributor-bar-wrap" style={{ marginTop: 4 }}>
-          <div className="bar-track"><div className="bar-fill" style={{ width: `${pct}%` }} /></div>
-        </div>
-      </div>
-      <span className="badge badge-blue" style={{ flexShrink: 0 }}>{contributor.count}</span>
-    </div>
-  );
-}
-
-/* ── Language dot ── */
 const LANG_COLORS = { js: '#f7df1e', ts: '#3178c6', jsx: '#61dafb', tsx: '#61dafb', py: '#3572A5', go: '#00add8', java: '#b07219', rs: '#dea584', css: '#563d7c', html: '#e34c26' };
 
 export default function Dashboard({ repoName }) {
@@ -87,6 +52,8 @@ export default function Dashboard({ repoName }) {
   const [summary, setSummary]   = useState(null);
   const [loading, setLoading]   = useState(true);
   const [error, setError]       = useState(null);
+
+  const containerRef = useRef(null);
 
   useEffect(() => {
     if (!repoName) return;
@@ -106,111 +73,153 @@ export default function Dashboard({ repoName }) {
     return () => { cancelled = true; };
   }, [repoName]);
 
-  if (loading) return <div className="state-center"><div className="spinner" /><span>Loading analytics…</span></div>;
-  if (error)   return <div className="state-center"><div className="error-badge">⚠ {error}</div></div>;
+  useEffect(() => {
+    if (!loading && !error && containerRef.current) {
+      const cards = containerRef.current.querySelectorAll('.gsap-card');
+      gsap.fromTo(cards, 
+        { autoAlpha: 0, y: 15 }, 
+        { autoAlpha: 1, y: 0, stagger: 0.05, duration: 0.4, ease: "power2.out" }
+      );
+    }
+  }, [loading, error, insights]);
+
+  if (loading) return <div className="d-flex justify-content-center align-items-center h-100 text-muted w-100 min-vh-50"><div className="spinner-border spinner-border-sm me-2" /> Loading analytics...</div>;
+  if (error)   return <div className="alert alert-danger mx-3 my-3">⚠ {error}</div>;
   if (!insights || !summary) return null;
 
   const topContributors = insights.contributors.slice(0, 8);
-  const maxCommits = topContributors[0]?.count || 1;
   const hotspots = Object.entries(insights.hotspots || {}).slice(0, 10);
 
   return (
-    <div className="dashboard">
-      {/* Stat cards */}
-      <div className="stat-grid">
-        <div className="stat-card">
-          <div className="stat-card-label">Total Commits</div>
-          <div className="stat-card-value" style={{ color: 'var(--accent)' }}>{insights.totalCommits.toLocaleString()}</div>
-          <div className="stat-card-sub">across all branches</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-card-label">Contributors</div>
-          <div className="stat-card-value" style={{ color: 'var(--accent-2)' }}>{insights.contributors.length}</div>
-          <div className="stat-card-sub">unique authors</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-card-label">Unique Files</div>
-          <div className="stat-card-value" style={{ color: 'var(--green)' }}>{summary.totalUniqueFiles.toLocaleString()}</div>
-          <div className="stat-card-sub">ever touched</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-card-label">Peak Day</div>
-          <div className="stat-card-value" style={{ fontSize: '1.2rem', paddingTop: 4, color: 'var(--amber)' }}>{insights.peakDay || '—'}</div>
-          <div className="stat-card-sub">{insights.peakDay ? `${insights.commitsByDate[insights.peakDay]} commits` : 'no data'}</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-card-label">Project Type</div>
-          <div className="stat-card-value" style={{ fontSize: '1.1rem', paddingTop: 6 }}>{summary.projectType}</div>
-          <div className="stat-card-sub" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
-            {summary.detectedLanguages.map(l => (
-              <span key={l} style={{ display:'flex', alignItems:'center', gap:3 }}>
-                <span style={{ width:8, height:8, borderRadius:'50%', background: LANG_COLORS[l] || 'var(--text-2)', display:'inline-block' }} />
-                {l}
-              </span>
-            ))}
+    <div ref={containerRef}>
+      <h4 className="mb-4 text-light fw-bold">Dashboard</h4>
+      
+      <div className="row g-3 mb-4">
+        <div className="col-md-4 col-sm-6">
+          <div className="card gsap-card p-3 h-100">
+            <div className="text-uppercase text-muted fw-semibold" style={{ fontSize: '11px', letterSpacing: '0.05em' }}>Total Commits</div>
+            <div className="fs-3 fw-bold text-light mt-1">{insights.totalCommits.toLocaleString()}</div>
+            <div className="small text-muted mt-1 opacity-75">across all branches</div>
           </div>
         </div>
-        <div className="stat-card">
-          <div className="stat-card-label">Top Contributor</div>
-          <div className="stat-card-value" style={{ fontSize: '1rem', paddingTop: 6 }}>{insights.mostActiveContributor?.name || '—'}</div>
-          <div className="stat-card-sub">{insights.mostActiveContributor?.count} commits</div>
+        <div className="col-md-4 col-sm-6">
+          <div className="card gsap-card p-3 h-100">
+            <div className="text-uppercase text-muted fw-semibold" style={{ fontSize: '11px', letterSpacing: '0.05em' }}>Contributors</div>
+            <div className="fs-3 fw-bold text-light mt-1">{insights.contributors.length}</div>
+            <div className="small text-muted mt-1 opacity-75">unique authors</div>
+          </div>
+        </div>
+        <div className="col-md-4 col-sm-6">
+          <div className="card gsap-card p-3 h-100">
+            <div className="text-uppercase text-muted fw-semibold" style={{ fontSize: '11px', letterSpacing: '0.05em' }}>Unique Files</div>
+            <div className="fs-3 fw-bold text-light mt-1">{summary.totalUniqueFiles.toLocaleString()}</div>
+            <div className="small text-muted mt-1 opacity-75">ever touched</div>
+          </div>
+        </div>
+        <div className="col-md-4 col-sm-6">
+          <div className="card gsap-card p-3 h-100">
+            <div className="text-uppercase text-muted fw-semibold" style={{ fontSize: '11px', letterSpacing: '0.05em' }}>Peak Day</div>
+            <div className="fs-5 fw-bold text-warning mt-1">{insights.peakDay || '—'}</div>
+            <div className="small text-muted mt-1 opacity-75">{insights.peakDay ? `${insights.commitsByDate[insights.peakDay]} commits` : 'no data'}</div>
+          </div>
+        </div>
+        <div className="col-md-4 col-sm-6">
+          <div className="card gsap-card p-3 h-100">
+            <div className="text-uppercase text-muted fw-semibold" style={{ fontSize: '11px', letterSpacing: '0.05em' }}>Project Type</div>
+            <div className="fs-6 fw-bold text-light mt-1">{summary.projectType}</div>
+            <div className="mt-2 d-flex flex-wrap gap-2 text-primary">
+              {summary.detectedLanguages.map(l => (
+                <span key={l} className="badge bg-dark border" style={{ borderColor: 'var(--border-color)', color: 'var(--bs-body-color)' }}>
+                  <span className="d-inline-block rounded-circle me-1" style={{ width: 8, height: 8, backgroundColor: LANG_COLORS[l] || 'var(--text-muted)' }}></span>
+                  {l}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="col-md-4 col-sm-6">
+          <div className="card gsap-card p-3 h-100">
+            <div className="text-uppercase text-muted fw-semibold" style={{ fontSize: '11px', letterSpacing: '0.05em' }}>Active Directories</div>
+            <div className="mt-2 d-flex flex-wrap gap-2">
+              {summary.activeDirectories?.slice(0, 5).map(d => (
+                <span key={d} className="badge bg-secondary mono text-light">
+                  {d}/
+                </span>
+              ))}
+              {(summary.activeDirectories?.length > 5) && <span className="small text-muted opacity-75">+{summary.activeDirectories.length - 5} more</span>}
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Commits over time */}
-      <div className="card">
-        <div className="card-header"><h3>📈 Commits Over Time</h3></div>
+      <div className="card gsap-card mb-4">
+        <div className="card-header">
+          📈 Commits Over Time
+        </div>
         <div className="card-body">
           <BarChart data={insights.commitsByDate} />
         </div>
       </div>
 
-      <div className="dashboard-grid">
-        {/* Contributors */}
-        <div className="card">
-          <div className="card-header"><h3>👥 Contributors</h3></div>
-          <div className="card-body">
-            <div className="contributors-list">
-              {topContributors.map((c, i) => (
-                <ContributorRow key={c.email} contributor={c} max={maxCommits} rank={i + 1} />
-              ))}
+      <div className="row g-4">
+        <div className="col-lg-6">
+          <div className="card gsap-card h-100">
+            <div className="card-header">
+              👥 Contributors
+            </div>
+            <ul className="list-group list-group-flush">
+              {topContributors.map(c => {
+                const initials = c.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                return (
+                  <li key={c.email} className="list-group-item d-flex align-items-center p-3 border-bottom-0" style={{ borderBottom: '1px solid var(--border-color)' }}>
+                    <div className="rounded-circle d-flex align-items-center justify-content-center fw-bold me-3 text-dark bg-secondary" style={{ width: 36, height: 36, fontSize: '0.8rem' }}>
+                      {initials}
+                    </div>
+                    <div className="flex-grow-1">
+                      <div className="fw-bold">{c.name}</div>
+                      <div className="text-muted small">{c.email}</div>
+                    </div>
+                    <div className="ms-2 badge bg-primary">
+                      {c.count} commits
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+
+        <div className="col-lg-6">
+          <div className="card gsap-card h-100">
+            <div className="card-header d-flex justify-content-between align-items-center">
+              <span>🔥 Hotspot Files</span>
+              <span className="small text-muted fw-normal">Most modified files</span>
+            </div>
+            <div className="table-responsive m-0">
+              <table className="table table-dark table-striped mb-0" style={{ border: 'none', borderRadius: 0 }}>
+                <thead>
+                  <tr>
+                    <th className="border-top-0 border-start-0" style={{ width: '40px' }}>#</th>
+                    <th className="border-top-0">File Path</th>
+                    <th className="border-top-0 border-end-0 text-end">Changes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {hotspots.map(([file, count], i) => (
+                    <tr key={file}>
+                      <td className="text-muted border-start-0">{i + 1}</td>
+                      <td className="mono text-truncate" style={{ maxWidth: '200px' }} title={file}>{file}</td>
+                      <td className="text-end border-end-0">
+                        <span className="badge bg-danger" style={{ backgroundColor: 'var(--git-red)' }}>{count}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
-
-        {/* Hotspot table */}
-        <div className="card">
-          <div className="card-header"><h3>🔥 Hotspot Files</h3><span style={{ marginLeft:'auto', color:'var(--text-3)', fontSize:'0.78rem' }}>most-changed</span></div>
-          <div className="card-body" style={{ padding: 0 }}>
-            <table className="data-table">
-              <thead>
-                <tr><th>#</th><th>File</th><th>Changes</th></tr>
-              </thead>
-              <tbody>
-                {hotspots.map(([file, count], i) => (
-                  <tr key={file}>
-                    <td style={{ color: 'var(--text-3)', width: 32 }}>{i + 1}</td>
-                    <td className="mono" style={{ fontSize: '0.78rem', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={file}>{file}</td>
-                    <td><span className="badge badge-red">{count}</span></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
       </div>
-
-      {/* Active directories */}
-      {summary.activeDirectories?.length > 0 && (
-        <div className="card">
-          <div className="card-header"><h3>📁 Active Directories</h3></div>
-          <div className="card-body" style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
-            {summary.activeDirectories.map(d => (
-              <span key={d} className="badge badge-blue" style={{ fontSize:'0.85rem', padding:'4px 12px' }}>{d}/</span>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
