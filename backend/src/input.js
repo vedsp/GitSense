@@ -26,4 +26,12 @@ function validateRepo(repoPath) {
   }
 }
 
-module.exports = { resolveInput, validateRepo };
+function clearRepoClone(repoPath) {
+  if (repoPath.startsWith(CLONE_BASE) && fs.existsSync(repoPath)) {
+    fs.rmSync(repoPath, { recursive: true, force: true });
+    return true;
+  }
+  return false;
+}
+
+module.exports = { resolveInput, validateRepo, clearRepoClone, CLONE_BASE };

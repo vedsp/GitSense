@@ -5,7 +5,8 @@ import Topbar from './components/Topbar';
 import Sidebar from './components/Sidebar';
 import GraphView from './GraphView';
 import Dashboard from './Dashboard';
-import Timeline from './Timeline'; // We will create this from TimelineReplay.jsx
+import Timeline from './Timeline';
+import HeroLanding from './components/HeroLanding';
 
 function useQueryParam(key) {
   const params = new URLSearchParams(window.location.search);
@@ -25,7 +26,7 @@ function Landing({ onSubmit }) {
     setError(null);
 
     try {
-      const res = await fetch('http://localhost:3001/api/repo/parse', {
+      const res = await fetch('/api/repo/parse', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ path: input })
@@ -46,22 +47,22 @@ function Landing({ onSubmit }) {
   };
 
   return (
-    <div className="landing-container">
-      <h1 className="mb-4" style={{ fontSize: '3rem', fontWeight: 800 }}>GitSense</h1>
-      <p className="text-muted mb-4" style={{ maxWidth: '500px' }}>
+    <div className="landing-container d-flex flex-column align-items-center text-center">
+      <h1 className="mb-4" style={{ fontSize: '3.5rem', fontWeight: 800 }}>GitSense</h1>
+      <p className="text-muted mb-4" style={{ maxWidth: '600px', fontSize: '1.1rem' }}>
         Enter a local repository path OR a GitHub URL to explore its commit graph, analytics, and timeline. 
       </p>
       
       {error && (
-        <div className="alert alert-danger mb-4 w-100" style={{ maxWidth: '400px' }}>
+        <div className="alert alert-danger mb-4 w-100" style={{ maxWidth: '500px' }}>
           ⚠ {error}
         </div>
       )}
 
-      <div className="d-flex gap-2" style={{ maxWidth: '400px', width: '100%' }}>
+      <div className="d-flex gap-2 mb-5" style={{ maxWidth: '500px', width: '100%' }}>
         <input
           id="repo-name-input"
-          className="form-control bg-dark text-light border-secondary mono"
+          className="form-control form-control-lg bg-dark text-light border-secondary mono"
           placeholder="e.g. https://github.com/facebook/react"
           value={val}
           onChange={e => setVal(e.target.value)}
@@ -69,7 +70,7 @@ function Landing({ onSubmit }) {
           autoFocus
           disabled={loading}
         />
-        <button id="repo-name-submit" className="btn btn-primary px-4 d-flex align-items-center" onClick={handleExplore} disabled={loading}>
+        <button id="repo-name-submit" className="btn btn-primary btn-lg px-4 d-flex align-items-center" onClick={handleExplore} disabled={loading}>
           {loading ? (
             <><span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Parsing...</>
           ) : (
@@ -77,12 +78,14 @@ function Landing({ onSubmit }) {
           )}
         </button>
       </div>
+
     </div>
   );
 }
 
 export default function App() {
   const urlPath = useQueryParam('path');
+  const [view, setView] = useState('hero'); // 'hero' or 'app'
   const [repoName, setRepoName] = useState(urlPath || '');
   const [activeTab, setActiveTab] = useState('graph');
 
@@ -110,10 +113,25 @@ export default function App() {
     window.history.pushState({}, '', url);
   };
 
-  const handleClearRepo = () => {
+  const handleClearRepo = async () => {
+    try {
+      // Notify backend to clear cache
+      await fetch('/api/repo/clear', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: repoName })
+      });
+    } catch (e) {
+      console.error("Failed to clear cache:", e);
+    }
+    
     setRepoName('');
     window.history.pushState({}, '', window.location.pathname);
   };
+
+  if (view === 'hero' && !repoName) {
+    return <HeroLanding onLaunchApp={() => setView('app')} />;
+  }
 
   return (
     <>
