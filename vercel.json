@@ -1,24 +1,27 @@
 {
   "version": 2,
-  "builds": [
-    {
-      "src": "api/index.js",
-      "use": "@vercel/node"
+  "experimentalServices": {
+    "frontend": {
+      "entrypoint": "frontend",
+      "framework": "vite",
+      "installCommand": "npm install",
+      "buildCommand": "npm run build"
     },
-    {
-      "src": "frontend/package.json",
-      "use": "@vercel/static-build",
-      "config": { "distDir": "dist" }
+    "backend": {
+      "entrypoint": "backend",
+      "framework": "express",
+      "installCommand": "npm install",
+      "buildCommand": "echo 'No build needed for backend'"
     }
-  ],
+  },
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "api/index.js"
+      "destination": "/api/index.js"
     },
     {
       "source": "/downloads/(.*)",
-      "destination": "/frontend/downloads/$1"
+      "destination": "/frontend/public/downloads/$1"
     },
     {
       "source": "/(.*)",
