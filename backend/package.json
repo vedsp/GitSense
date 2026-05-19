@@ -1,7 +1,7 @@
 {
-  "name": "gitsense-backend",
+  "name": "CodeTrail-backend",
   "version": "1.0.0",
-  "description": "Backend API for GitSense repository analysis",
+  "description": "Backend API for CodeTrail repository analysis",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",

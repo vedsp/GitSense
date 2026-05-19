@@ -6,6 +6,7 @@ export default function Sidebar({ activeTab, setActiveTab }) {
 
   const tabs = [
     { id: 'graph', label: 'Graph', icon: '🌐' },
+    { id: 'explorer', label: 'Explorer', icon: '📂' },
     { id: 'dashboard', label: 'Dashboard', icon: '📊' },
     { id: 'timeline', label: 'Timeline', icon: '⏱' },
   ];
@@ -21,7 +22,7 @@ export default function Sidebar({ activeTab, setActiveTab }) {
   useEffect(() => {
     // animate entrance of the sidebar items
     if (navRef.current) {
-      gsap.fromTo(navRef.current.children, 
+      gsap.fromTo(navRef.current.children,
         { opacity: 0, x: -10 },
         { opacity: 1, x: 0, stagger: 0.1, duration: 0.4, ease: "power2.out" }
       );
@@ -29,7 +30,7 @@ export default function Sidebar({ activeTab, setActiveTab }) {
   }, []);
 
   return (
-    <div className="gitsense-sidebar p-3">
+    <div className="CodeTrail-sidebar p-3">
       <div className="mb-4 px-2">
         <h6 className="text-uppercase text-muted" style={{ fontSize: '11px', letterSpacing: '0.05em' }}>Views</h6>
       </div>
@@ -41,7 +42,7 @@ export default function Sidebar({ activeTab, setActiveTab }) {
             onClick={() => setActiveTab(t.id)}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
-            style={{ 
+            style={{
               color: activeTab === t.id ? 'var(--text-primary)' : 'var(--text-muted)',
               backgroundColor: activeTab === t.id ? '#1f242c' : 'transparent',
               border: 'none',

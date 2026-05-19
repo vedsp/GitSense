@@ -5,7 +5,7 @@ const chalk = require('chalk');
 const program = new Command();
 
 program
-  .name('gitsense')
+  .name('CodeTrail')
   .description('Git repository analysis CLI')
   .version('1.0.0');
 

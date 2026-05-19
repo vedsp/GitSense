@@ -95,6 +95,7 @@ export default function Dashboard({ repoName }) {
       <h4 className="mb-4 text-light fw-bold">Dashboard</h4>
       
       <div className="row g-3 mb-4">
+        {/* Stat Cards... */}
         <div className="col-md-4 col-sm-6">
           <div className="card gsap-card p-3 h-100">
             <div className="text-uppercase text-muted fw-semibold" style={{ fontSize: '11px', letterSpacing: '0.05em' }}>Total Commits</div>
@@ -116,39 +117,40 @@ export default function Dashboard({ repoName }) {
             <div className="small text-muted mt-1 opacity-75">ever touched</div>
           </div>
         </div>
-        <div className="col-md-4 col-sm-6">
-          <div className="card gsap-card p-3 h-100">
-            <div className="text-uppercase text-muted fw-semibold" style={{ fontSize: '11px', letterSpacing: '0.05em' }}>Peak Day</div>
-            <div className="fs-5 fw-bold text-warning mt-1">{insights.peakDay || '—'}</div>
-            <div className="small text-muted mt-1 opacity-75">{insights.peakDay ? `${insights.commitsByDate[insights.peakDay]} commits` : 'no data'}</div>
+      </div>
+
+      <div className="card gsap-card mb-4 overflow-hidden glow-on-hover">
+        <div className="card-header border-0 d-flex justify-content-between align-items-center bg-dark py-3">
+          <h5 className="m-0 fw-bold text-light d-flex align-items-center">
+            <span className="me-2">🚀</span> Where Should I Start?
+          </h5>
+          <span className="badge badge-insight px-3 py-2">DeepInsights Engine Active</span>
+        </div>
+        <div className="card-body p-0 border-top border-secondary">
+          <div className="row g-0">
+            {insights.recommendedFiles?.map((file, idx) => (
+              <div key={file.path} className="col-md-4 border-end border-secondary last-child-border-0">
+                <div className="p-4 suggestion-card h-100">
+                  <div className="d-flex align-items-center mb-2">
+                    <span className="badge bg-dark border border-secondary text-muted me-2">#{idx+1}</span>
+                    <span className="text-accent fw-bold small mono text-truncate">{file.path.split('/').pop()}</span>
+                  </div>
+                  <p className="text-muted small mb-3 text-truncate-2" title={file.path}>{file.path}</p>
+                  <div className="d-flex flex-wrap gap-2">
+                    <span className="badge bg-dark border border-secondary text-light small px-2 py-1" style={{ fontSize: '10px', fontWeight: '500' }}>
+                       Activity: {(file.startingScore * 100).toFixed(0)}%
+                    </span>
+                    <span className="badge bg-dark border border-secondary text-light small px-2 py-1" style={{ fontSize: '10px', fontWeight: '500' }}>
+                       {file.diversity} Authors
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
-        <div className="col-md-4 col-sm-6">
-          <div className="card gsap-card p-3 h-100">
-            <div className="text-uppercase text-muted fw-semibold" style={{ fontSize: '11px', letterSpacing: '0.05em' }}>Project Type</div>
-            <div className="fs-6 fw-bold text-light mt-1">{summary.projectType}</div>
-            <div className="mt-2 d-flex flex-wrap gap-2 text-primary">
-              {summary.detectedLanguages.map(l => (
-                <span key={l} className="badge bg-dark border" style={{ borderColor: 'var(--border-color)', color: 'var(--bs-body-color)' }}>
-                  <span className="d-inline-block rounded-circle me-1" style={{ width: 8, height: 8, backgroundColor: LANG_COLORS[l] || 'var(--text-muted)' }}></span>
-                  {l}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className="col-md-4 col-sm-6">
-          <div className="card gsap-card p-3 h-100">
-            <div className="text-uppercase text-muted fw-semibold" style={{ fontSize: '11px', letterSpacing: '0.05em' }}>Active Directories</div>
-            <div className="mt-2 d-flex flex-wrap gap-2">
-              {summary.activeDirectories?.slice(0, 5).map(d => (
-                <span key={d} className="badge bg-secondary mono text-light">
-                  {d}/
-                </span>
-              ))}
-              {(summary.activeDirectories?.length > 5) && <span className="small text-muted opacity-75">+{summary.activeDirectories.length - 5} more</span>}
-            </div>
-          </div>
+        <div className="p-2 bg-black opacity-50 text-center small text-muted">
+          Based on high-frequency coupling, author diversity, and recent churn.
         </div>
       </div>
 

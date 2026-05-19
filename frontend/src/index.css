@@ -4,20 +4,23 @@
   /* GitHub Dark Theme Pallete */
   --bs-body-bg: #0d1117;
   --bs-body-color: #c9d1d9;
-  
+
   --panel-bg: #161b22;
   --border-color: #30363d;
-  
+
   --text-muted: #9ba3af;
   --text-primary: #f0f6fc;
-  
-  --git-accent: #58a6ff;
-  --git-green: #3fb950;
-  --git-red: #f85149;
+
+  --git-accent: #2f81f7;
+  --git-green: #238636;
+  --git-red: #da3633;
   --git-orange: #d29922;
 
   --font-mono: 'JetBrains Mono', Courier, monospace;
   --font-sans: 'Inter', system-ui, sans-serif;
+
+  --glass-bg: rgba(22, 27, 34, 0.7);
+  --glass-border: rgba(48, 54, 61, 0.5);
 }
 
 body {
@@ -40,13 +43,16 @@ body {
   width: 10px;
   height: 10px;
 }
+
 ::-webkit-scrollbar-track {
   background: var(--bs-body-bg);
 }
+
 ::-webkit-scrollbar-thumb {
   background: #30363d;
   border-radius: 4px;
 }
+
 ::-webkit-scrollbar-corner {
   background: var(--bs-body-bg);
 }
@@ -127,7 +133,8 @@ body {
   transition: background-color 0.15s, color 0.15s;
 }
 
-.nav-link:hover, .nav-link.active {
+.nav-link:hover,
+.nav-link.active {
   color: var(--text-primary);
   background-color: #1f242c;
 }
@@ -142,6 +149,7 @@ body {
   border-color: #238636;
   color: #fff;
 }
+
 .btn-primary:hover {
   background-color: #2ea043;
   border-color: #2ea043;
@@ -152,6 +160,7 @@ body {
   color: var(--text-primary);
   background-color: #21262d;
 }
+
 .btn-outline-secondary:hover {
   background-color: #30363d;
   border-color: #8b949e;
@@ -174,7 +183,8 @@ hr {
   color: var(--text-muted) !important;
 }
 
-small, .small {
+small,
+.small {
   color: var(--text-muted) !important;
 }
 
@@ -183,7 +193,16 @@ small, .small {
 }
 
 /* Ensure headings and body text are visible */
-h1, h2, h3, h4, h5, h6, p, label, span, div {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+label,
+span,
+div {
   color: inherit;
 }
 
@@ -201,7 +220,7 @@ body {
    Component Specific Clases
 ──────────────────────────────────────────────────────── */
 
-.gitsense-topbar {
+.CodeTrail-topbar {
   background-color: var(--panel-bg);
   border-bottom: 1px solid var(--border-color);
   min-height: 56px;
@@ -210,7 +229,7 @@ body {
   z-index: 1030;
 }
 
-.gitsense-sidebar {
+.CodeTrail-sidebar {
   background-color: var(--panel-bg);
   border-right: 1px solid var(--border-color);
   min-height: calc(100vh - 56px);
@@ -219,7 +238,7 @@ body {
   overflow-y: auto;
 }
 
-.gitsense-main {
+.CodeTrail-main {
   min-height: calc(100vh - 56px);
   padding: 1.5rem;
 }
@@ -242,7 +261,7 @@ body {
   font-family: var(--font-sans);
   color: var(--bs-body-color);
   font-size: 12px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 
 .network-overlay-info {
@@ -265,9 +284,11 @@ body {
   border-left: 1px solid var(--border-color);
   color: var(--bs-body-color);
 }
+
 .offcanvas-header {
   border-bottom: 1px solid var(--border-color);
 }
+
 .btn-close {
   filter: invert(1) grayscale(100%) brightness(200%);
 }
@@ -279,6 +300,7 @@ body {
   justify-content: space-between;
   align-items: center;
 }
+
 .timeline-item-body {
   border-top: 1px solid var(--border-color);
   padding-top: 1rem;
@@ -292,4 +314,102 @@ body {
   justify-content: center;
   min-height: 50vh;
   text-align: center;
+}
+
+/* ────────────────────────────────────────────────────────
+   Premium UI Utilities
+   ──────────────────────────────────────────────────────── */
+
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 4px 24px 0 rgba(0, 0, 0, 0.3);
+}
+
+.glow-on-hover:hover {
+  box-shadow: 0 0 15px rgba(47, 129, 247, 0.3);
+  border-color: var(--git-accent);
+}
+
+.heat-bar-glow {
+  filter: drop-shadow(0 0 4px currentColor);
+}
+
+.text-truncate-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.avatar-initials {
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.avatar-initials:hover {
+  transform: scale(1.15) translateY(-2px);
+  z-index: 10;
+}
+
+/* Intent Badges */
+.intent-badge {
+  text-transform: uppercase;
+  font-size: 9px !important;
+  letter-spacing: 0.05em;
+  padding: 2px 6px !important;
+  border-radius: 4px !important;
+}
+
+.intent-fix {
+  background: rgba(218, 54, 51, 0.15) !important;
+  color: #ff7b72 !important;
+  border: 1px solid rgba(218, 54, 51, 0.4) !important;
+}
+
+.intent-feat {
+  background: rgba(46, 160, 67, 0.15) !important;
+  color: #7ee787 !important;
+  border: 1px solid rgba(46, 160, 67, 0.4) !important;
+}
+
+.intent-refactor {
+  background: rgba(163, 113, 247, 0.15) !important;
+  color: #d2a8ff !important;
+  border: 1px solid rgba(163, 113, 247, 0.4) !important;
+}
+
+.intent-docs {
+  background: rgba(31, 107, 255, 0.15) !important;
+  color: #79c0ff !important;
+  border: 1px solid rgba(31, 107, 255, 0.4) !important;
+}
+
+.intent-chore {
+  background: rgba(139, 148, 158, 0.15) !important;
+  color: #8b949e !important;
+  border: 1px solid rgba(139, 148, 158, 0.4) !important;
+}
+
+/* Suggestion Card */
+.suggestion-card {
+  border-left: 4px solid var(--git-accent) !important;
+  transition: all 0.3s ease;
+}
+
+.suggestion-card:hover {
+  background: rgba(47, 129, 247, 0.05) !important;
+  transform: translateX(4px);
+}
+
+.badge-insight {
+  background: linear-gradient(135deg, #2f81f7, #a371f7) !important;
+  color: white !important;
+  border: none !important;
+  box-shadow: 0 0 10px rgba(47, 129, 247, 0.4);
+  font-size: 10px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }

@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 
 Write-Host "====================================" -ForegroundColor Cyan
-Write-Host "   GitSense Standalone App Builder   " -ForegroundColor Cyan
+Write-Host "   CodeTrail Standalone App Builder   " -ForegroundColor Cyan
 Write-Host "====================================" -ForegroundColor Cyan
 
 # 1. Build frontend
@@ -21,11 +21,11 @@ Copy-Item -Path "..\frontend\dist\*" -Destination ".\public" -Recurse -Force
 
 # 3. Package App
 Write-Host "`n[3/3] Packaging Executable with pkg..." -ForegroundColor Yellow
-npx pkg . --target node18-win-x64 --output ..\GitSense.exe
+npx pkg . --target node18-win-x64 --output ..\CodeTrail.exe
 
 Write-Host "`n====================================" -ForegroundColor Green
 Write-Host "✅ Build Complete!" -ForegroundColor Green
-Write-Host "Executable generated at: d:\GitSense\GitSense.exe" -ForegroundColor Green
+Write-Host "Executable generated at: d:\CodeTrail\CodeTrail.exe" -ForegroundColor Green
 Write-Host "====================================" -ForegroundColor Green
 
 Set-Location -Path ".."

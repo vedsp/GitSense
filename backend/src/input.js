@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 
-const CLONE_BASE = path.join(os.tmpdir(), 'gitsense');
+const CLONE_BASE = path.join(os.tmpdir(), 'CodeTrail');
 
 function resolveInput(input) {
   if (input.startsWith('https://github.com/') || input.startsWith('git@github.com:')) {
@@ -26,12 +26,4 @@ function validateRepo(repoPath) {
   }
 }
 
-function clearRepoClone(repoPath) {
-  if (repoPath.startsWith(CLONE_BASE) && fs.existsSync(repoPath)) {
-    fs.rmSync(repoPath, { recursive: true, force: true });
-    return true;
-  }
-  return false;
-}
-
-module.exports = { resolveInput, validateRepo, clearRepoClone, CLONE_BASE };
+module.exports = { resolveInput, validateRepo };

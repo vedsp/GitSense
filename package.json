@@ -1,4 +1,9 @@
 {
+  "scripts": {
+    "dev": "concurrently \"cd backend && npm run dev\" \"cd frontend && npm run dev\"",
+    "start": "concurrently \"cd backend && npm start\" \"cd frontend && npm run dev\"",
+    "install-all": "npm install && cd backend && npm install && cd frontend && npm install"
+  },
   "devDependencies": {
     "concurrently": "^9.2.1",
     "wait-on": "^9.0.5"

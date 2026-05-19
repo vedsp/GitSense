@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-const CACHE_DIR = path.join(os.tmpdir(), 'gitsense-cache');
+const CACHE_DIR = path.join(os.tmpdir(), 'CodeTrail-cache');
 
 /**
  * Single git log --numstat call — O(1) git processes regardless of repo size.
@@ -25,22 +25,22 @@ function extractCommits(repoPath) {
             const parts = line.slice(7).split('|');
             const [hash, parents, author, email, date, ...msgParts] = parts;
             current = {
-                hash:    hash?.trim(),
+                hash: hash?.trim(),
                 parents: parents?.trim() ? parents.trim().split(' ') : [],
-                author:  author?.trim(),
-                email:   email?.trim(),
-                date:    date?.trim(),
+                author: author?.trim(),
+                email: email?.trim(),
+                date: date?.trim(),
                 message: msgParts.join('|').trim(),
-                files:   []
+                files: []
             };
         } else if (current && line.trim()) {
             // numstat line: "added\tremoved\tpath"
             const m = line.match(/^(\d+|-)\t(\d+|-)\t(.+)$/);
             if (m && current.files.length < 500) {  // cap at 500 files/commit
                 current.files.push({
-                    added:   m[1] === '-' ? 0 : parseInt(m[1], 10),
+                    added: m[1] === '-' ? 0 : parseInt(m[1], 10),
                     removed: m[2] === '-' ? 0 : parseInt(m[2], 10),
-                    path:    m[3]
+                    path: m[3]
                 });
             }
         }
@@ -60,7 +60,7 @@ function extractBranches(repoPath) {
 function buildRepoJSON(repoPath) {
     const repoName = path.basename(repoPath);
     const branches = extractBranches(repoPath);
-    const commits  = extractCommits(repoPath);
+    const commits = extractCommits(repoPath);
     return { repoName, extractedAt: new Date().toISOString(), branches, commits };
 }
 

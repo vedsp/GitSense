@@ -61,6 +61,11 @@ function CommitOffcanvas({ commit, onClose }) {
             <div className="text-muted small mb-2 text-uppercase" style={{ letterSpacing: '0.05em' }}>
               Files Changed ({commit.files.length})
             </div>
+            {commit.intent && (
+              <div className="mb-3">
+                 <span className={`badge intent-badge intent-${commit.intent}`}>{commit.intent}</span>
+              </div>
+            )}
             <ul className="list-group list-group-flush border border-secondary rounded">
               {commit.files.slice(0, 30).map((f, i) => (
                 <li key={i} className="list-group-item bg-transparent text-light p-2 d-flex justify-content-between align-items-center" style={{ borderColor: 'var(--border-color)' }}>
@@ -89,11 +94,16 @@ export default function GraphView({ repoName }) {
   const wrapperRef = useRef(null);
   const networkRef   = useRef(null);
   const commitsMap   = useRef({});
+  const nodesDataSetRef = useRef(null);
 
   const [selectedCommit, setSelectedCommit] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error,   setError]   = useState(null);
   const [nodeCount, setNodeCount] = useState(0);
+  const [allLanguages, setAllLanguages] = useState([]);
+  const [allIntents,   setAllIntents]   = useState([]);
+  const [langFilter,   setLangFilter]   = useState('all');
+  const [intentFilter, setIntentFilter] = useState('all');
 
   useEffect(() => {
     if (!repoName) return;
@@ -104,12 +114,14 @@ export default function GraphView({ repoName }) {
       try {
         const res = await fetch(`/api/repo/graph?name=${encodeURIComponent(repoName)}`);
         if (!res.ok) throw new Error((await res.json()).error || 'Failed to load graph');
-        const { nodes: rawNodes, edges: rawEdges } = await res.json();
+        const { nodes: rawNodes, edges: rawEdges, allLanguages: langs, allIntents: intents } = await res.json();
         if (cancelled) return;
 
         setNodeCount(rawNodes.length);
+        setAllLanguages(langs || []);
+        setAllIntents(intents || []);
 
-        const authorColor = {};
+          const authorColor = {};
         rawNodes.forEach(n => {
           if (!authorColor[n.author]) {
             const idx = Object.keys(authorColor).length % PALETTE.length;
@@ -118,10 +130,18 @@ export default function GraphView({ repoName }) {
           commitsMap.current[n.id] = n;
         });
 
+        const splitMessage = (msg, limit = 25) => {
+          if (!msg) return "";
+          if (msg.length <= limit) return msg;
+          const spaceIdx = msg.lastIndexOf(' ', limit);
+          if (spaceIdx === -1) return msg.slice(0, limit) + '\n' + msg.slice(limit, 60);
+          return msg.slice(0, spaceIdx) + '\n' + msg.slice(spaceIdx + 1, spaceIdx + limit + 1) + (msg.length > spaceIdx + limit + 1 ? '...' : '');
+        };
+
         // Nodes: GitHub style dots
         const nodes = new DataSet(rawNodes.map(n => {
           const col  = authorColor[n.author] ?? '#2f81f7';
-          const msg  = (n.message ?? '').slice(0, 38) + ((n.message ?? '').length > 38 ? '…' : '');
+          const msg  = splitMessage(n.message ?? '');
 
           return {
             id:    n.id,
@@ -132,7 +152,7 @@ export default function GraphView({ repoName }) {
                       <div style="color:var(--text-muted);font-size:10px;">${n.date ?? ''}</div>
                     </div>`,
             shape: 'dot',
-            size: 14,
+            size: 12,
             color: {
               background: col,
               border: '#0d1117',
@@ -141,18 +161,23 @@ export default function GraphView({ repoName }) {
             },
             font: {
               color: '#8b949e',
-              size:  12,
+              size:  11,
               face:  'Inter, sans-serif',
-              vadjust: 10,
+              align: 'left',
+              vadjust: 15,
+              multi: true,
             },
             borderWidth: 2,
             borderWidthSelected: 3,
             shadow: { enabled: true, color: 'rgba(0,0,0,0.4)', size: 4, x: 0, y: 1 },
+            languages: n.languages || [],
+            intent: n.intent
           };
         }));
+        nodesDataSetRef.current = nodes;
 
         // Edges: Curvy smooth lines
-        const edges = new DataSet(rawEdges.map(e => ({
+          const edges = new DataSet(rawEdges.map(e => ({
           from:   e.from,
           to:     e.to,
           arrows: { to: { enabled: true, scaleFactor: 0.5, type: 'arrow' } },
@@ -167,8 +192,8 @@ export default function GraphView({ repoName }) {
               enabled: true,
               direction: 'LR',
               sortMethod: 'directed',
-              nodeSpacing: 40,
-              levelSeparation: 150,
+              nodeSpacing: 150,
+              levelSeparation: 200,
               parentCentralization: true,
             },
           },
@@ -218,6 +243,26 @@ export default function GraphView({ repoName }) {
     };
   }, [repoName]);
 
+  // Handle Filtering
+  useEffect(() => {
+    if (!nodesDataSetRef.current) return;
+
+    const allNodes = nodesDataSetRef.current.get();
+    const updates = allNodes.map(node => {
+      const matchLang = langFilter === 'all' || (node.languages && node.languages.includes(langFilter));
+      const matchIntent = intentFilter === 'all' || node.intent === intentFilter;
+      const match = matchLang && matchIntent;
+      
+      return {
+        id: node.id,
+        opacity: match ? 1 : 0.1,
+        font: { color: match ? '#8b949e' : 'rgba(139, 148, 158, 0.1)' }
+      };
+    });
+
+    nodesDataSetRef.current.update(updates);
+  }, [langFilter, intentFilter]);
+
   // GSAP Entry Animation
   useEffect(() => {
     if (!loading && !error && wrapperRef.current) {
@@ -231,6 +276,56 @@ export default function GraphView({ repoName }) {
   return (
     <div className="position-relative w-100 h-100" style={{ overflow: 'hidden' }}>
       
+      {!loading && !error && (
+        <div className="network-overlay-controls glass-panel p-2 rounded-3 d-flex align-items-center gap-3">
+          <div className="d-flex align-items-center gap-2">
+            <span className="text-muted small fw-bold text-uppercase" style={{ letterSpacing: '0.05em', fontSize: '10px' }}>
+              <span className="me-2">🧪</span> Language
+            </span>
+            <select 
+              className="form-select form-select-sm bg-transparent text-light border-0 fw-bold"
+              value={langFilter}
+              onChange={e => setLangFilter(e.target.value)}
+              style={{ width: 'auto', minWidth: '100px', cursor: 'pointer', boxShadow: 'none' }}
+            >
+              <option value="all" className="bg-dark">All</option>
+              {allLanguages.map(l => (
+                <option key={l} value={l} className="bg-dark">{l.toUpperCase()}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="border-end border-secondary h-100" style={{ minHeight: '20px' }}></div>
+
+          <div className="d-flex align-items-center gap-2">
+            <span className="text-muted small fw-bold text-uppercase" style={{ letterSpacing: '0.05em', fontSize: '10px' }}>
+              <span className="me-2">🎯</span> Intent
+            </span>
+            <select 
+              className="form-select form-select-sm bg-transparent text-light border-0 fw-bold"
+              value={intentFilter}
+              onChange={e => setIntentFilter(e.target.value)}
+              style={{ width: 'auto', minWidth: '100px', cursor: 'pointer', boxShadow: 'none' }}
+            >
+              <option value="all" className="bg-dark">All</option>
+              {allIntents.map(i => (
+                <option key={i} value={i} className="bg-dark">{i.toUpperCase()}</option>
+              ))}
+            </select>
+          </div>
+
+          {(langFilter !== 'all' || intentFilter !== 'all') && (
+            <button 
+              className="btn btn-sm btn-link text-muted p-0 text-decoration-none small"
+              onClick={() => { setLangFilter('all'); setIntentFilter('all'); }}
+              style={{ fontSize: '11px' }}
+            >
+              Clear
+            </button>
+          )}
+        </div>
+      )}
+
       {loading && (
         <div className="d-flex justify-content-center align-items-center h-100 text-muted min-vh-50">
           <div className="spinner-border spinner-border-sm me-2" />
@@ -260,3 +355,4 @@ export default function GraphView({ repoName }) {
     </div>
   );
 }
+

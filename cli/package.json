@@ -1,10 +1,10 @@
 {
-  "name": "gitsense-cli",
+  "name": "CodeTrail-cli",
   "version": "1.0.0",
-  "description": "CLI tool for GitSense",
+  "description": "CLI tool for CodeTrail",
   "main": "index.js",
   "bin": {
-    "gitsense": "./index.js"
+    "CodeTrail": "./index.js"
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"

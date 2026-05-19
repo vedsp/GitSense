@@ -7,7 +7,7 @@ app.use(cors());
 app.use(express.json());
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'GitSense API is running' });
+  res.json({ status: 'ok', message: 'CodeTrail API is running' });
 });
 
 app.listen(PORT, () => {
